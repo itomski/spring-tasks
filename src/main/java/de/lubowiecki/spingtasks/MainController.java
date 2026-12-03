@@ -1,14 +1,19 @@
 package de.lubowiecki.spingtasks;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 public class MainController {
 
-    private final List<Task> tasks = new ArrayList<>();
+    //private final List<Task> tasks = new ArrayList<>();
+
+    @Autowired // Der Server weist automatisch ein passendes Objekt zu
+    private TaskRepository repo;
 
 //    @RequestMapping("hallo") // http://localhost:8080/hallo
 //    public String sagHallo() {
@@ -36,26 +41,35 @@ public class MainController {
     // Mapping beschreibt unter welcher URL die Methode von Außen aufgerufen werden kann
     @GetMapping("tasks/{id}") // http://localhost:8080/tasks/1
     public List<Task> getTask(@PathVariable long id) {
-        return tasks.stream()
-                .filter(t -> t.getId() == id)
-                .toList();
+//        return tasks.stream()
+//                .filter(t -> t.getId() == id)
+//                .toList();
+
+        Optional<Task> opt = repo.findById(id);
+        if(opt.isPresent()) {
+            return List.of(opt.get());
+        }
+        return new ArrayList<>();
     }
 
     @PostMapping("tasks/add") // http://localhost:8080/tasks/add
     public Task addTask(@RequestBody Task task) {
-       System.out.println(task);
-       tasks.add(task);
-       return task;
+        //tasks.add(task);
+        repo.save(task); // Der Task bekommt von der DB eine ID zugewiesen
+        return task;
     }
 
     @GetMapping("tasks") // http://localhost:8080/tasks
     public List<Task> getAllTasks() {
-        return tasks;
+        // return tasks;
+        return repo.findAll();
     }
 
     @DeleteMapping("tasks/{id}") // http://localhost:8080/tasks/1
     public List<Task> deleteTask(@PathVariable long id) {
-        tasks.removeIf(t -> t.getId() == id);
-        return tasks;
+//        tasks.removeIf(t -> t.getId() == id);
+//        return tasks;
+        repo.deleteById(id);
+        return repo.findAll();
     }
 }

@@ -1,14 +1,24 @@
 package de.lubowiecki.spingtasks;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "tasks") // Name der DB-Tabelle
 public class Task {
 
+    @Id // Primärschlüssel
+    @GeneratedValue // Autoincrement
     private long id;
+
+    @Column(length = 150, nullable = false)
     private String name;
+
+    @Column(length = 1000, nullable = true)
     private String description;
+
     private LocalDateTime createdAt;
 
     @JsonIgnore // Wird bei der Ausgabe als JSON ignoriert
