@@ -1,75 +1,42 @@
 package de.lubowiecki.spingtasks;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
-@RestController
+@Controller // Liefert HTML-Seiten aus
 public class MainController {
 
-    //private final List<Task> tasks = new ArrayList<>();
-
-    @Autowired // Der Server weist automatisch ein passendes Objekt zu
-    private TaskRepository repo;
-
-//    @RequestMapping("hallo") // http://localhost:8080/hallo
-//    public String sagHallo() {
-//        return "Hallo Spring";
-//    }
-//
-//    @RequestMapping("moin") // http://localhost:8080/moin
-//    public String sagMoin() {
-//        return "Moin Moin";
-//    }
-
-    // HTTP Methoden
-    // GET - Fragt eine Resource ab
-    // POST - Neue Resource erzeugen
-    // PUT - Ändert eine Resource
-    // DELTE - Löscht eine Resource
-    // HEAD - Fragt die Verfügbarkeit einer URL ab
-
-    // @GetMapping - GET
-    // @PostMapping - POST
-    // @PutMapping - PUT
-    // @DeleteMapping - DELETE
-    // @RequestMapping - Für alle HTTP-Mthoden
-
-    // Mapping beschreibt unter welcher URL die Methode von Außen aufgerufen werden kann
-    @GetMapping("tasks/{id}") // http://localhost:8080/tasks/1
-    public List<Task> getTask(@PathVariable long id) {
-//        return tasks.stream()
-//                .filter(t -> t.getId() == id)
-//                .toList();
-
-        Optional<Task> opt = repo.findById(id);
-        if(opt.isPresent()) {
-            return List.of(opt.get());
-        }
-        return new ArrayList<>();
+    @GetMapping("") // http://localhost:8080
+    public String home(Model model) { // Model kommuniziert mit dem Template
+        // Werte als Schlüssel-Wert-Paare, die an die Vorlage übermittelt werden
+        model.addAttribute("title", "Startseite");
+        model.addAttribute("headline", "Herzlich Willkommen");
+        model.addAttribute("content", "Dies und Das...");
+        return "standard"; // Name der Vorlage im resources/templates Ordner
     }
 
-    @PostMapping("tasks/add") // http://localhost:8080/tasks/add
-    public Task addTask(@RequestBody Task task) {
-        //tasks.add(task);
-        repo.save(task); // Der Task bekommt von der DB eine ID zugewiesen
-        return task;
+    @GetMapping("services") // http://localhost:8080/services
+    public String services(Model model) {
+        model.addAttribute("title", "Services");
+        model.addAttribute("headline", "Unser Service für Sie");
+        model.addAttribute("content", "Bal bla bla...");
+        return "standard";
     }
 
-    @GetMapping("tasks") // http://localhost:8080/tasks
-    public List<Task> getAllTasks() {
-        // return tasks;
-        return repo.findAll();
+    @GetMapping("team") // http://localhost:8080/team
+    public String team(Model model) {
+        model.addAttribute("title", "Team");
+        model.addAttribute("headline", "Wir geben alles für Sie");
+        model.addAttribute("content", "...Abcde...");
+        return "standard";
     }
 
-    @DeleteMapping("tasks/{id}") // http://localhost:8080/tasks/1
-    public List<Task> deleteTask(@PathVariable long id) {
-//        tasks.removeIf(t -> t.getId() == id);
-//        return tasks;
-        repo.deleteById(id);
-        return repo.findAll();
+    @GetMapping("contact") // http://localhost:8080/contact
+    public String contact(Model model) {
+        model.addAttribute("title", "Kontakt");
+        model.addAttribute("headline", "Schreiben Sie uns");
+        model.addAttribute("content", "...Aber bitte nicht so viel...");
+        return "standard";
     }
 }
