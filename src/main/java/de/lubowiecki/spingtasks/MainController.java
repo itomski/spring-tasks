@@ -1,42 +1,55 @@
 package de.lubowiecki.spingtasks;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @Controller // Liefert HTML-Seiten aus
 public class MainController {
 
+    @Autowired
+    private TaskRepository repo;
+
     @GetMapping("") // http://localhost:8080
     public String home(Model model) { // Model kommuniziert mit dem Template
         // Werte als Schlüssel-Wert-Paare, die an die Vorlage übermittelt werden
-        model.addAttribute("title", "Startseite");
-        model.addAttribute("headline", "Herzlich Willkommen");
-        model.addAttribute("content", "Dies und Das...");
+        model.addAttribute("title", "Aufgabenübersicht");
+        model.addAttribute("headline", "Aufgabenübersicht");
+        model.addAttribute("tasks", repo.findAll());
+        model.addAttribute("showTable", true);
         return "standard"; // Name der Vorlage im resources/templates Ordner
     }
 
-    @GetMapping("services") // http://localhost:8080/services
+    @GetMapping("insert") // http://localhost:8080/insert
     public String services(Model model) {
-        model.addAttribute("title", "Services");
-        model.addAttribute("headline", "Unser Service für Sie");
-        model.addAttribute("content", "Bal bla bla...");
+        model.addAttribute("title", "Neuer Eintrag");
+        model.addAttribute("headline", "Neuer Eintrag");
+        model.addAttribute("showForm", true);
         return "standard";
     }
 
-    @GetMapping("team") // http://localhost:8080/team
-    public String team(Model model) {
-        model.addAttribute("title", "Team");
-        model.addAttribute("headline", "Wir geben alles für Sie");
-        model.addAttribute("content", "...Abcde...");
-        return "standard";
+    @PostMapping("add") // http://localhost:8080/add
+    public String addTask(String name, String description) {
+        repo.save(new Task(name, description));
+        return "redirect:/"; // Umleitung
     }
 
-    @GetMapping("contact") // http://localhost:8080/contact
-    public String contact(Model model) {
-        model.addAttribute("title", "Kontakt");
-        model.addAttribute("headline", "Schreiben Sie uns");
-        model.addAttribute("content", "...Aber bitte nicht so viel...");
-        return "standard";
+    @GetMapping("delete/{id}") // http://localhost:8080/delete/1
+    public String deleteTask(@PathVariable long id) {
+        repo.deleteById(id);
+        return "redirect:/"; // Umleitung
+    }
+
+    @GetMapping("toggle/{id}") // http://localhost:8080/taggle/1
+    public String toggleTaskStatus(@PathVariable long id) {
+        repo.findById(id).ifPresent(t -> {
+            t.toggleStatus();
+            repo.save(t);
+        });
+        return "redirect:/"; // Umleitung
     }
 }

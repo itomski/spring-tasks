@@ -3,20 +3,67 @@
 <head>
     <meta charset="UTF-8">
     <title th:text="${title}"></title>
+    <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav>
-        <ul>
-            <li><a href="/">Startseite</a></li>
-            <li><a href="/services">Services</a></li>
-            <li><a href="/team">Team</a></li>
-            <li><a href="/contact">Kontakt</a></li>
+    <nav class="container mb-3">
+        <ul class="nav">
+            <li class="nav-item">
+                <a class="nav-link" href="/">Übersicht</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="/insert">Neuer Eintrag</a>
+            </li>
         </ul>
     </nav>
-    <main>
+
+    <main class="container">
         <h1 th:text="${headline}"></h1>
-        <p th:text="${content}"></p>
+
+        <div class="row" th:if="${showForm}">
+            <div class="col-6">
+                <form action="/add" method="post">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Name</label>
+                        <input type="text" name="name" id="name" class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Beschreibung</label>
+                        <textarea name="description" id="description" rows="6" class="form-control"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">Speichern</button>
+                </form>
+            </div>
+        </div>
+
+        <table class="table" th:if="${showTable}">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Beschreibung</th>
+                    <th>Erzeugt Am</th>
+                    <th>Status</th>
+                    <th>&nbsp;</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="task : ${tasks}">
+                    <td th:text="${task.name}"></td>
+                    <td th:text="${task.description}"></td>
+                    <td th:text="${task.createdAt}"></td>
+                    <td th:text="${(task.doneAt != null) ? 'erledigt' : 'offen'}"></td>
+                    <td>
+                        <a href="" class="btn btn-success">Status ändern</a>
+                        <a href="" class="btn btn-danger">Löschen</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </main>
+
+    <script src="/webjars/bootstrap/5.3.8/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

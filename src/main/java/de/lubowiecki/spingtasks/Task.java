@@ -74,6 +74,15 @@ public class Task {
         this.doneAt = doneAt;
     }
 
+    public void toggleStatus() {
+        if(doneAt == null) {
+            doneAt = LocalDateTime.now();
+        }
+        else {
+            doneAt = null;
+        }
+    }
+
     @Override
     public String toString() {
         final StringBuilder sb = new StringBuilder("Task{");
