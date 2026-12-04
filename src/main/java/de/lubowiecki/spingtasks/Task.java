@@ -74,12 +74,19 @@ public class Task {
         this.doneAt = doneAt;
     }
 
+    public boolean isDone() {
+        if(doneAt != null) {
+            return true;
+        }
+        return false;
+    }
+
     public void toggleStatus() {
-        if(doneAt == null) {
-            doneAt = LocalDateTime.now();
+        if(isDone()) {
+            doneAt = null;
         }
         else {
-            doneAt = null;
+            doneAt = LocalDateTime.now();
         }
     }
 

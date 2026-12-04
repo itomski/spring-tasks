@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title th:text="${title}"></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="/webjars/bootstrap/5.3.8/css/bootstrap.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -45,7 +46,6 @@
                     <th>Name</th>
                     <th>Beschreibung</th>
                     <th>Erzeugt Am</th>
-                    <th>Status</th>
                     <th>&nbsp;</th>
                 </tr>
             </thead>
@@ -53,11 +53,10 @@
                 <tr th:each="task : ${tasks}">
                     <td th:text="${task.name}"></td>
                     <td th:text="${task.description}"></td>
-                    <td th:text="${task.createdAt}"></td>
-                    <td th:text="${(task.doneAt != null) ? 'erledigt' : 'offen'}"></td>
+                    <td th:text="${#temporals.format(task.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
                     <td>
-                        <a href="" class="btn btn-success">Status ändern</a>
-                        <a href="" class="btn btn-danger">Löschen</a>
+                        <a th:href="@{'/toggle/' + ${task.id}}" class="btn" th:classappend="${task.isDone ? 'btn-success' : 'btn-warning'}" th:text="${task.isDone ? 'erledigt' : 'offen'}"></a>
+                        <a th:href="@{'/delete/' + ${task.id}}" class="btn btn-danger">Löschen</a>
                     </td>
                 </tr>
             </tbody>
